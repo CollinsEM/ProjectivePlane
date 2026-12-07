@@ -467,6 +467,7 @@ function isFormControl(el) {
 }
 document.addEventListener('keydown', e => {
   if (e.code !== 'Space' && e.key !== ' ') return;
+  if (e.target && e.target.tagName === 'BUTTON') return;   // native button activation handles Space
   if (isFormControl(e.target)) return;   // typing in a field: don't hijack space
   e.preventDefault();                    // no page scroll / native space step
   togglePlay();
@@ -521,4 +522,30 @@ const START = PRESETS.find(p => p.id === qGet('preset')) || PRESETS[0];
 sel.value = START.id;
 loadPreset(START);
 { const uu = qGet('u'), vv = qGet('v'); if (uu !== null || vv !== null) setUV(uu !== null ? parseFloat(uu) : .5, vv !== null ? parseFloat(vv) : .5); }
+
+
+/* ---- retractable controls drawer ---- */
+(() => {
+  const btn = $('btnToggle');
+  if (!btn) return;
+  const icon = btn.querySelector('.drawer-icon');
+  let drawerTouched = false;
+  function setDrawer(hide) {
+    document.body.dataset.controls = hide ? 'hide' : 'show';
+    btn.setAttribute('aria-expanded', String(!hide));
+    if (icon) icon.textContent = hide ? '▸' : '▾';
+  }
+  btn.addEventListener('click', () => {
+    drawerTouched = true;
+    setDrawer(document.body.dataset.controls !== 'hide');
+  });
+  let mq = matchMedia('(max-height: 640px)');
+  function maybeCollapse() {
+    if (!drawerTouched && mq.matches) setDrawer(true);
+  }
+  mq.addEventListener('change', maybeCollapse);
+  window.addEventListener('resize', maybeCollapse);
+  maybeCollapse();
+})();
+
 frame(0);

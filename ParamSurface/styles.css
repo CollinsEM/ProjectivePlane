@@ -18,8 +18,19 @@ body {
   background: radial-gradient(1200px 700px at 30% -10%, #17203a 0%, var(--bg) 55%);
   color: var(--ink);
   font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+header .title { flex: 1 1 auto; min-width: 0; }
 header h1 {
   margin: 0 0 2px;
   font-size: 22px;
@@ -33,12 +44,36 @@ header h1 {
 header .sub { margin: 0 0 10px; color: var(--dim); max-width: 78ch; }
 header .sub b { color: var(--ink); }
 
+.drawer-btn {
+  flex: none;
+  margin-top: 3px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.drawer-btn .drawer-icon { display: inline-block; font-size: 11px; line-height: 1; transition: transform .3s ease; color: var(--dim); }
+
+#controls-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 12px;
+  opacity: 1;
+  transition: grid-template-rows .42s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, margin-bottom .42s ease;
+}
+body[data-controls="hide"] #controls-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+}
+.drawer-inner { min-height: 0; overflow: hidden; }
+
 #controls {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 #controls .row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
@@ -95,7 +130,7 @@ input[type="range"] { accent-color: var(--accent); }
 .desc b { color: var(--accent); }
 .desc.err { border-left-color: var(--warn); background: rgba(255, 122, 138, .07); color: var(--warn); }
 
-#panes { display: flex; gap: 12px; flex-wrap: wrap; }
+main#panes { flex: 1 1 auto; display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px; }
 
 .pane {
   flex: 1 1 560px;
@@ -104,12 +139,15 @@ input[type="range"] { accent-color: var(--accent); }
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 12px 6px;
+  display: flex;
+  flex-direction: column;
 }
 
 .pane h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--dim); }
 .pane h2 .tag { color: var(--accent); font-weight: 400; }
 
-.cwrap { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.cwrap { position: relative; width: 100%; flex: 1 1 auto; min-height: 240px; }
+.hint { flex: none; }
 canvas {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
@@ -126,8 +164,8 @@ canvas:active { cursor: grabbing; }
   position: absolute;
   right: 14px;
   bottom: 14px;
-  width: 196px;
-  height: 196px;
+  width: clamp(104px, 26%, 196px);
+  aspect-ratio: 1 / 1;
   z-index: 3;
   cursor: crosshair;
   /* transparent pointer-capture overlay only — the box itself is drawn onto the
@@ -158,3 +196,7 @@ footer { margin-top: 12px; }
 
 .note { color: var(--dim); max-width: 110ch; margin: 4px 2px; }
 .note b { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  #controls-wrap, .drawer-inner, .drawer-btn .drawer-icon { transition: none; }
+}

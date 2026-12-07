@@ -9,15 +9,22 @@
 <body>
 
 <header>
-  <h1>Bézier Spline Studio</h1>
-  <p class="sub">Splitting a Bézier at a parameter <b>t</b> produces <b>two</b> Bézier pieces — the left and right edges of the
-     de&nbsp;Casteljau triangle. Here the split is <b>committed</b>: the two pieces become independently editable control
-     polygons joined at a shared point (<b>C0</b>). Drag the shared point to move both pieces; toggle <b>C1</b> to couple the
-     two tangent handles so the joint stays smooth. After the split, <b>t</b> no longer changes the shape — it only slides the
-     two evaluation points <b>C<sub>L</sub>(t)</b> and <b>C<sub>R</sub>(t)</b> along the fixed pieces.</p>
+  <div class="title">
+    <h1>Bézier Spline Studio</h1>
+    <p class="sub">Splitting a Bézier at a parameter <b>t</b> produces <b>two</b> Bézier pieces — the left and right edges of the
+       de&nbsp;Casteljau triangle. Here the split is <b>committed</b>: the two pieces become independently editable control
+       polygons joined at a shared point (<b>C0</b>). Drag the shared point to move both pieces; toggle <b>C1</b> to couple the
+       two tangent handles so the joint stays smooth. After the split, <b>t</b> no longer changes the shape — it only slides the
+       two evaluation points <b>C<sub>L</sub>(t)</b> and <b>C<sub>R</sub>(t)</b> along the fixed pieces.</p>
+  </div>
+  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+    <span class="drawer-icon" aria-hidden="true">▾</span> controls
+  </button>
 </header>
 
-<section id="controls">
+<div id="controls-wrap">
+  <div class="drawer-inner">
+    <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a preset polygon"></select>
     <button id="btnAdd" class="btn" title="Add a control point">＋ add</button>
@@ -42,7 +49,9 @@
     <span class="seg"><b>subdivide</b> &nbsp;<button id="btnSubdivide" class="btn" title="Split the curve into two editable Bézier pieces at the current t (the split then stays fixed)">✂ split here</button><button id="btnMerge" class="btn" title="Merge the two pieces back into one curve" disabled>⤳ merge</button></span>
   </div>
   <div id="desc" class="desc"></div>
-</section>
+    </section>
+  </div>
+</div>
 
 <main>
   <div class="cwrap"><canvas id="cv"></canvas></div>

@@ -9,13 +9,20 @@
 <body>
 
 <header>
-  <h1>Bézier Curve Studio</h1>
-  <p class="sub">A Bézier curve is built from its <b>control net</b> by the <b>de&nbsp;Casteljau</b> algorithm: at a
-     parameter <b>t</b>, each level replaces a polygon by the polygon of segment points <b>(1−t)·A + t·B</b>. The
-     polygons shrink toward a single point — <b>C(t)</b>. Add and drag points and watch the nested linear approximations converge.</p>
+  <div class="title">
+    <h1>Bézier Curve Studio</h1>
+    <p class="sub">A Bézier curve is built from its <b>control net</b> by the <b>de&nbsp;Casteljau</b> algorithm: at a
+       parameter <b>t</b>, each level replaces a polygon by the polygon of segment points <b>(1−t)·A + t·B</b>. The
+       polygons shrink toward a single point — <b>C(t)</b>. Add and drag points and watch the nested linear approximations converge.</p>
+  </div>
+  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+    <span class="drawer-icon" aria-hidden="true">▾</span> controls
+  </button>
 </header>
 
-<section id="controls">
+<div id="controls-wrap">
+  <div class="drawer-inner">
+    <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a preset polygon"></select>
     <button id="btnAdd" class="btn" title="Add a control point">＋ add</button>
@@ -43,7 +50,9 @@
     <span id="lblElev" class="tval">3</span>
   </div>
   <div id="desc" class="desc"></div>
-</section>
+    </section>
+  </div>
+</div>
 
 <main>
   <div class="cwrap"><canvas id="cv"></canvas></div>

@@ -9,14 +9,21 @@
 <body>
 
 <header>
-  <h1>Parametric Surface Explorer</h1>
-  <p class="sub">A surface patch is a map from a <b>2-D parameter domain</b> into space:
-     <b>(u, v) ∈ [0,1]²  ↦  S(u, v) = (x, y, z)</b>. Drag the point in the little
-     <b>param-domain box</b> (bottom-right of the 3-D view) and watch the matching point glide over the surface.
-     A curve had one parameter (a slider); a surface has two — its domain is a <b>square</b>.</p>
+  <div class="title">
+    <h1>Parametric Surface Explorer</h1>
+    <p class="sub">A surface patch is a map from a <b>2-D parameter domain</b> into space:
+       <b>(u, v) ∈ [0,1]²  ↦  S(u, v) = (x, y, z)</b>. Drag the point in the little
+       <b>param-domain box</b> (bottom-right of the 3-D view) and watch the matching point glide over the surface.
+       A curve had one parameter (a slider); a surface has two — its domain is a <b>square</b>.</p>
+  </div>
+  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+    <span class="drawer-icon" aria-hidden="true">▾</span> controls
+  </button>
 </header>
 
-<section id="controls">
+<div id="controls-wrap">
+  <div class="drawer-inner">
+    <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a surface patch"></select>
     <button id="btnPlay" class="btn" title="Play / pause the (u,v) walk">▶ play</button>
@@ -62,7 +69,9 @@
     </span>
   </div>
   <div id="desc" class="desc"></div>
-</section>
+    </section>
+  </div>
+</div>
 
 <main id="panes">
   <div class="pane">

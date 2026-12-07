@@ -9,13 +9,20 @@
 <body>
 
 <header>
-  <h1>Projective Manifold Explorer</h1>
-  <p class="sub">A surface <b>(u, v) ↦ (x, y, w)</b> in 3D homogeneous space <b>ℝ³</b> projects through the origin onto the
-     2D projective plane <b>ℝP²</b>. Every point <b>p</b> and its antipode <b>−p</b> (same ray <b>[λx : λy : λw]</b>)
-     become one projective point; points with <b>w = 0</b> fall on the line at infinity.</p>
+  <div class="title">
+    <h1>Projective Manifold Explorer</h1>
+    <p class="sub">A surface <b>(u, v) ↦ (x, y, w)</b> in 3D homogeneous space <b>ℝ³</b> projects through the origin onto the
+       2D projective plane <b>ℝP²</b>. Every point <b>p</b> and its antipode <b>−p</b> (same ray <b>[λx : λy : λw]</b>)
+       become one projective point; points with <b>w = 0</b> fall on the line at infinity.</p>
+  </div>
+  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+    <span class="drawer-icon" aria-hidden="true">▾</span> controls
+  </button>
 </header>
 
-<section id="controls">
+<div id="controls-wrap">
+  <div class="drawer-inner">
+    <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a surface in homogeneous space"></select>
     <button id="btnPlay" class="btn" title="Play / pause the (u,v) walk">▶ play</button>
@@ -40,7 +47,9 @@
     </span>
   </div>
   <div id="desc" class="desc"></div>
-</section>
+    </section>
+  </div>
+</div>
 
 <main id="panes">
   <div class="pane">
