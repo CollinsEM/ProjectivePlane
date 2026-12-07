@@ -11,12 +11,17 @@
 <header>
   <div class="title">
     <h1>Projective Plane Explorer</h1>
-    <p class="sub">Curves in 3D homogeneous space <b>ℝ³</b> project through the origin onto the 2D projective plane
+    <p class="sub" id="sub">Curves in 3D homogeneous space <b>ℝ³</b> project through the origin onto the 2D projective plane
        <b>ℝP²</b>. Every point <b>p</b> and its ray <b>[λx : λy : λw]</b> become a single projective point.</p>
   </div>
-  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
-    <span class="drawer-icon" aria-hidden="true">▾</span> controls
-  </button>
+  <div class="header-btns">
+    <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+      <span class="drawer-icon" aria-hidden="true">▾</span> controls
+    </button>
+    <button id="btnExposition" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="sub note" title="Show or hide the explanatory text">
+      <span class="drawer-icon" aria-hidden="true">▾</span> exposition
+    </button>
+  </div>
 </header>
 
 <div id="controls-wrap">
@@ -24,6 +29,10 @@
     <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a curve in homogeneous space"></select>
+    <span class="tip">
+      <button id="btnTip" class="tip-btn" type="button" aria-label="About the current preset" aria-describedby="tipDesc">i</button>
+      <span id="tipDesc" class="tip-bubble" role="tooltip"></span>
+    </span>
     <button id="btnPlay" class="btn" title="Play / pause">▶ play</button>
     <label class="mini">speed <input type="range" id="rngSpeed" min="0.1" max="4" step="0.1" value="1"></label>
     <label id="lblCustom" class="custom-ctl">
@@ -55,7 +64,7 @@
       <label><input type="checkbox" id="chkAnti" checked> antipodal −p</label>
     </span>
   </div>
-  <div id="desc" class="desc"></div>
+  <div id="tipError" class="tip-error" hidden></div>
     </section>
   </div>
 </div>
@@ -75,7 +84,7 @@
 
 <footer>
   <div id="status" class="mono">—</div>
-  <p class="note">
+  <p class="note" id="note">
     The projective plane is the set of <em>lines through the origin</em> of ℝ³: &nbsp;[x : y : w] = [λx : λy : λw], λ ≠ 0.
     The right pane draws the affine chart w = 1; points of the curve with w &lt; 0 are drawn through their antipodal
     representative −p (dashed), so <b>every</b> projective point except ℓ<sub>∞</sub> = {[x : y : 0]} gets a finite spot.

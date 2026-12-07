@@ -123,7 +123,7 @@ const PRESETS = [
     eval: (u, v) => bezierSurf(cylGrid, 2, 1, u, v) },
 
   { id: 'custom', name: 'Custom patch  x(u,v), y(u,v), z(u,v)',
-    desc: 'Type any expressions in u and v (sin, cos, tan, sqrt, abs, exp, log, pow, pi, tau, asin, atan2, sinh… allowed). '
+    desc: 'Type any expressions in u and v (sin, cos, tan, sqrt, abs, exp, log, pow, pi/PI, tau/TAU, asin, atan2, sinh… allowed). '
         + 'The default is a Spiro / “spiral-of-spirals” tube. Try a surface of revolution: '
         + 'x = (1+.4cos(3v))cos(2πu), y = (1+.4cos(3v))sin(2πu), z = .6 sin(3v).',
     grid: null,
@@ -458,10 +458,10 @@ function loadPreset(pr) {
   if (pr.id === 'custom') { if (!applyCustom()) return; }
   else if (pr.grid) {
     S.eval = pr.eval; S.grid = pr.grid; S.degU = pr.degU; S.degV = pr.degV;
-    $('desc').classList.remove('err'); $('desc').innerHTML = pr.desc;
+    $('tipError').hidden = true; $('tipDesc').innerHTML = pr.desc;
     if (showNet) fillRBezEditor();   // keep the net editor in sync with the preset
   }
-  else { S.eval = pr.eval; S.grid = null; $('desc').classList.remove('err'); $('desc').innerHTML = pr.desc; }
+  else { S.eval = pr.eval; S.grid = null; $('tipError').hidden = true; $('tipDesc').innerHTML = pr.desc; }
   resample();
   setUV(.5, .5);
 }
@@ -499,11 +499,11 @@ function applyRBezier() {
     S.eval = (u, v) => bezierSurf(RGRID, degU, degV, u, v);
     S.grid = RGRID; S.degU = degU; S.degV = degV;
     S.preset = { id: 'rbez', desc: PRESETS.find(p => p.id === 'rational').desc };
-    $('desc').classList.remove('err'); $('desc').innerHTML = S.preset.desc;
+    $('tipError').hidden = true; $('tipDesc').innerHTML = S.preset.desc;
     resample(); setUV(S.u, S.v);
     return true;
   } catch (e) {
-    $('desc').classList.add('err'); $('desc').textContent = 'Control-net error: ' + e.message;
+    $('tipError').hidden = false; $('tipError').textContent = 'Control-net error: ' + e.message;
     return false;
   }
 }
@@ -511,7 +511,7 @@ function applyRBezier() {
 /* ---- custom analytic patch ---- */
 function applyCustom() {
   const mk = (src, name) => {
-    const body = `"use strict";const {sin,cos,tan,asin,acos,atan2,sinh,cosh,tanh,sqrt,abs,exp,log,pow,sign,floor,min,max}=Math,pi=Math.PI,tau=Math.PI*2;return (${src});`;
+    const body = `"use strict";const {sin,cos,tan,asin,acos,atan2,sinh,cosh,tanh,sqrt,abs,exp,log,pow,sign,floor,min,max}=Math,pi=Math.PI,PI=Math.PI,tau=Math.PI*2,TAU=Math.PI*2;return (${src});`;
     const fn = new Function('u', 'v', body);
     try { fn(.3, .7); } catch (e) { throw new Error(`${name}: ${e.message}`); }
     return fn;
@@ -521,11 +521,11 @@ function applyCustom() {
     S.eval = (u, v) => [fx(u, v), fy(u, v), fz(u, v)];
     S.grid = null;
     S.preset = { id: 'custom', desc: PRESETS.find(p => p.id === 'custom').desc };
-    $('desc').classList.remove('err'); $('desc').innerHTML = S.preset.desc;
+    $('tipError').hidden = true; $('tipDesc').innerHTML = S.preset.desc;
     resample(); setUV(S.u, S.v);
     return true;
   } catch (e) {
-    $('desc').classList.add('err'); $('desc').textContent = 'Custom expression error: ' + e.message;
+    $('tipError').hidden = false; $('tipError').textContent = 'Custom expression error: ' + e.message;
     return false;
   }
 }
@@ -650,13 +650,63 @@ loadPreset(start);
     drawerTouched = true;
     setDrawer(document.body.dataset.controls !== 'hide');
   });
-  let mq = matchMedia('(max-height: 640px)');
+  const mq = matchMedia('(max-height: 640px)');
   function maybeCollapse() {
-    if (!drawerTouched && mq.matches) setDrawer(true);
+    if (!mq.matches) { drawerTouched = false; return; }   // back to comfortable height: re-arm
+    if (!drawerTouched) setDrawer(true);
   }
   mq.addEventListener('change', maybeCollapse);
   window.addEventListener('resize', maybeCollapse);
   maybeCollapse();
+})();
+
+
+/* ---- collapsible exposition (header intro + footer note) ---- */
+(() => {
+  const btn = $('btnExposition');
+  if (!btn) return;
+  const icon = btn.querySelector('.drawer-icon');
+  let touched = false;
+  function setExposition(hide) {
+    document.body.dataset.exposition = hide ? 'hide' : 'show';
+    btn.setAttribute('aria-expanded', String(!hide));
+    if (icon) icon.textContent = hide ? '▸' : '▾';
+  }
+  btn.addEventListener('click', () => {
+    touched = true;
+    setExposition(document.body.dataset.exposition !== 'hide');
+  });
+  const mq = matchMedia('(max-height: 640px)');
+  function maybeCollapse() {
+    if (!mq.matches) { touched = false; return; }          // back to comfortable height: re-arm
+    if (!touched) setExposition(true);
+  }
+  mq.addEventListener('change', maybeCollapse);
+  window.addEventListener('resize', maybeCollapse);
+  maybeCollapse();
+})();
+
+/* ---- preset exposition tooltip (hover / focus the ⓘ icon) ---- */
+(() => {
+  const btn = $('btnTip');
+  const bubble = $('tipDesc');
+  if (!btn || !bubble) return;
+  function show() {
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(420, window.innerWidth - 24);
+    bubble.style.width = w + 'px';
+    bubble.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+    bubble.style.top = (r.bottom + 8) + 'px';
+    document.body.dataset.tipon = '1';
+  }
+  function hide() { delete document.body.dataset.tipon; }
+  btn.addEventListener('pointerenter', show);
+  btn.addEventListener('pointerleave', hide);
+  btn.addEventListener('focus', show);
+  btn.addEventListener('blur', hide);
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
+  window.addEventListener('resize', hide);
+  btn.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 })();
 
 frame(0);

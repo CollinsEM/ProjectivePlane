@@ -447,7 +447,7 @@ function loadPreset(pr) {
   S.pts = pr.pts.map(p => [p[0], p[1]]);
   S.sel = -1; S.trail.length = 0;
   S.split = -1; S.chkC1 = false;
-  $('desc').innerHTML = pr.desc;
+  $('tipDesc').innerHTML = pr.desc;
   fitToPoints(); syncSubUI();
 }
 sel.addEventListener('change', () => loadPreset(PRESETS.find(p => p.id === sel.value)));
@@ -543,13 +543,63 @@ loadPreset(START);
     drawerTouched = true;
     setDrawer(document.body.dataset.controls !== 'hide');
   });
-  let mq = matchMedia('(max-height: 640px)');
+  const mq = matchMedia('(max-height: 640px)');
   function maybeCollapse() {
-    if (!drawerTouched && mq.matches) setDrawer(true);
+    if (!mq.matches) { drawerTouched = false; return; }   // back to comfortable height: re-arm
+    if (!drawerTouched) setDrawer(true);
   }
   mq.addEventListener('change', maybeCollapse);
   window.addEventListener('resize', maybeCollapse);
   maybeCollapse();
+})();
+
+
+/* ---- collapsible exposition (header intro + footer note) ---- */
+(() => {
+  const btn = $('btnExposition');
+  if (!btn) return;
+  const icon = btn.querySelector('.drawer-icon');
+  let touched = false;
+  function setExposition(hide) {
+    document.body.dataset.exposition = hide ? 'hide' : 'show';
+    btn.setAttribute('aria-expanded', String(!hide));
+    if (icon) icon.textContent = hide ? '▸' : '▾';
+  }
+  btn.addEventListener('click', () => {
+    touched = true;
+    setExposition(document.body.dataset.exposition !== 'hide');
+  });
+  const mq = matchMedia('(max-height: 640px)');
+  function maybeCollapse() {
+    if (!mq.matches) { touched = false; return; }          // back to comfortable height: re-arm
+    if (!touched) setExposition(true);
+  }
+  mq.addEventListener('change', maybeCollapse);
+  window.addEventListener('resize', maybeCollapse);
+  maybeCollapse();
+})();
+
+/* ---- preset exposition tooltip (hover / focus the ⓘ icon) ---- */
+(() => {
+  const btn = $('btnTip');
+  const bubble = $('tipDesc');
+  if (!btn || !bubble) return;
+  function show() {
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(420, window.innerWidth - 24);
+    bubble.style.width = w + 'px';
+    bubble.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+    bubble.style.top = (r.bottom + 8) + 'px';
+    document.body.dataset.tipon = '1';
+  }
+  function hide() { delete document.body.dataset.tipon; }
+  btn.addEventListener('pointerenter', show);
+  btn.addEventListener('pointerleave', hide);
+  btn.addEventListener('focus', show);
+  btn.addEventListener('blur', hide);
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
+  window.addEventListener('resize', hide);
+  btn.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 })();
 
 frame(0);

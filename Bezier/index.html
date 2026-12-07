@@ -11,13 +11,18 @@
 <header>
   <div class="title">
     <h1>Bézier Curve Studio</h1>
-    <p class="sub">A Bézier curve is built from its <b>control net</b> by the <b>de&nbsp;Casteljau</b> algorithm: at a
+    <p class="sub" id="sub">A Bézier curve is built from its <b>control net</b> by the <b>de&nbsp;Casteljau</b> algorithm: at a
        parameter <b>t</b>, each level replaces a polygon by the polygon of segment points <b>(1−t)·A + t·B</b>. The
        polygons shrink toward a single point — <b>C(t)</b>. Add and drag points and watch the nested linear approximations converge.</p>
   </div>
-  <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
-    <span class="drawer-icon" aria-hidden="true">▾</span> controls
-  </button>
+  <div class="header-btns">
+    <button id="btnToggle" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="controls-wrap" title="Show or hide the controls panel">
+      <span class="drawer-icon" aria-hidden="true">▾</span> controls
+    </button>
+    <button id="btnExposition" class="btn drawer-btn" type="button" aria-expanded="true" aria-controls="sub note" title="Show or hide the explanatory text">
+      <span class="drawer-icon" aria-hidden="true">▾</span> exposition
+    </button>
+  </div>
 </header>
 
 <div id="controls-wrap">
@@ -25,6 +30,10 @@
     <section id="controls">
   <div class="row">
     <select id="sel" title="Pick a preset polygon"></select>
+    <span class="tip">
+      <button id="btnTip" class="tip-btn" type="button" aria-label="About the current preset" aria-describedby="tipDesc">i</button>
+      <span id="tipDesc" class="tip-bubble" role="tooltip"></span>
+    </span>
     <button id="btnAdd" class="btn" title="Add a control point">＋ add</button>
     <button id="btnRemove" class="btn" title="Remove the selected point">－ remove</button>
     <button id="btnClear" class="btn" title="Reset to the current preset">reset</button>
@@ -49,7 +58,7 @@
     <label class="mini">elevations <input type="range" id="rngElev" min="0" max="10" step="1" value="3"></label>
     <span id="lblElev" class="tval">3</span>
   </div>
-  <div id="desc" class="desc"></div>
+  <div id="tipError" class="tip-error" hidden></div>
     </section>
   </div>
 </div>
@@ -61,7 +70,7 @@
 
 <footer>
   <div id="status" class="mono">—</div>
-  <p class="note">
+  <p class="note" id="note">
     With <b>n+1</b> control points you get a Bézier curve of <b>degree n</b>. The de&nbsp;Casteljau construction has
     <b>n</b> levels: the control net (level 0) is replaced <b>n</b> times by shorter polygons until one point remains —
     that point is <b>C(t)</b> on the curve. Every C(t) lies inside the <b>convex hull</b> of the net. Moving any control

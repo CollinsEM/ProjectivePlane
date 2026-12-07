@@ -109,7 +109,7 @@ const PRESETS = [
     f: null },
 
   { id: 'custom', name: 'Custom curve  x(t), y(t), w(t)',
-    desc: 'Type any expressions in t (sin, cos, tan, sqrt, abs, exp, log, pow, PI, TAU allowed). The curve is sampled in '
+    desc: 'Type any expressions in t (sin, cos, tan, sqrt, abs, exp, log, pow, PI/pi, TAU/tau allowed). The curve is sampled in '
         + 'homogeneous space and projected exactly like the presets. Try e.g. w = t (a plane through O → line), '
         + 'or w = 1 + 1.2*cos(t) to play with hyperbolas.',
     t0: 0, t1: TAU,
@@ -621,8 +621,8 @@ function loadPreset(pr) {
     if (!applyRBezier()) return;
   } else {
     S.f = pr.f; S.t0 = pr.t0; S.t1 = pr.t1;
-    $('desc').classList.remove('err');
-    $('desc').innerHTML = pr.desc;
+    $('tipError').hidden = true;
+    $('tipDesc').innerHTML = pr.desc;
   }
   resample();
   S.t = S.t0;
@@ -665,19 +665,19 @@ function applyRBezier() {
     RBEZ = cp;
     S.f = t => bezierH(RBEZ, clamp(t, 0, 1));
     S.t0 = 0; S.t1 = 1;
-    $('desc').classList.remove('err');
-    $('desc').innerHTML = PRESETS.find(p => p.id === 'rbez').desc;
+    $('tipError').hidden = true;
+    $('tipDesc').innerHTML = PRESETS.find(p => p.id === 'rbez').desc;
     return true;
   } catch (e) {
-    $('desc').classList.add('err');
-    $('desc').textContent = 'Rational Bézier input error: ' + e.message;
+    $('tipError').hidden = false;
+    $('tipError').textContent = 'Rational Bézier input error: ' + e.message;
     return false;
   }
 }
 
 function applyCustom() {
   const mk = (src, name) => {
-    const body = `"use strict";const {sin,cos,tan,asin,acos,atan2,sinh,cosh,tanh,sqrt,abs,exp,log,pow,sign,floor,min,max}=Math,PI=Math.PI,TAU=Math.PI*2;return (${src});`;
+    const body = `"use strict";const {sin,cos,tan,asin,acos,atan2,sinh,cosh,tanh,sqrt,abs,exp,log,pow,sign,floor,min,max}=Math,PI=Math.PI,pi=Math.PI,TAU=Math.PI*2,tau=Math.PI*2;return (${src});`;
     const fn = new Function('t', body);
     try { fn(0.7); } catch (e) { throw new Error(`${name}: ${e.message}`); }
     return fn;
@@ -687,12 +687,12 @@ function applyCustom() {
     const t0 = parseFloat($('ct0').value) || 0, t1 = parseFloat($('ct1').value) || TAU;
     S.f = t => [fx(t), fy(t), fw(t)];
     S.t0 = t0; S.t1 = Math.max(t1, t0 + 1e-6);
-    $('desc').classList.remove('err');
-    $('desc').innerHTML = PRESETS.find(p => p.id === 'custom').desc;
+    $('tipError').hidden = true;
+    $('tipDesc').innerHTML = PRESETS.find(p => p.id === 'custom').desc;
     return true;
   } catch (e) {
-    $('desc').classList.add('err');
-    $('desc').textContent = 'Custom expression error: ' + e.message;
+    $('tipError').hidden = false;
+    $('tipError').textContent = 'Custom expression error: ' + e.message;
     return false;
   }
 }
@@ -819,13 +819,63 @@ if (tq !== null) {
     drawerTouched = true;
     setDrawer(document.body.dataset.controls !== 'hide');
   });
-  let mq = matchMedia('(max-height: 640px)');
+  const mq = matchMedia('(max-height: 640px)');
   function maybeCollapse() {
-    if (!drawerTouched && mq.matches) setDrawer(true);
+    if (!mq.matches) { drawerTouched = false; return; }   // back to comfortable height: re-arm
+    if (!drawerTouched) setDrawer(true);
   }
   mq.addEventListener('change', maybeCollapse);
   window.addEventListener('resize', maybeCollapse);
   maybeCollapse();
+})();
+
+
+/* ---- collapsible exposition (header intro + footer note) ---- */
+(() => {
+  const btn = $('btnExposition');
+  if (!btn) return;
+  const icon = btn.querySelector('.drawer-icon');
+  let touched = false;
+  function setExposition(hide) {
+    document.body.dataset.exposition = hide ? 'hide' : 'show';
+    btn.setAttribute('aria-expanded', String(!hide));
+    if (icon) icon.textContent = hide ? '▸' : '▾';
+  }
+  btn.addEventListener('click', () => {
+    touched = true;
+    setExposition(document.body.dataset.exposition !== 'hide');
+  });
+  const mq = matchMedia('(max-height: 640px)');
+  function maybeCollapse() {
+    if (!mq.matches) { touched = false; return; }          // back to comfortable height: re-arm
+    if (!touched) setExposition(true);
+  }
+  mq.addEventListener('change', maybeCollapse);
+  window.addEventListener('resize', maybeCollapse);
+  maybeCollapse();
+})();
+
+/* ---- preset exposition tooltip (hover / focus the ⓘ icon) ---- */
+(() => {
+  const btn = $('btnTip');
+  const bubble = $('tipDesc');
+  if (!btn || !bubble) return;
+  function show() {
+    const r = btn.getBoundingClientRect();
+    const w = Math.min(420, window.innerWidth - 24);
+    bubble.style.width = w + 'px';
+    bubble.style.left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)) + 'px';
+    bubble.style.top = (r.bottom + 8) + 'px';
+    document.body.dataset.tipon = '1';
+  }
+  function hide() { delete document.body.dataset.tipon; }
+  btn.addEventListener('pointerenter', show);
+  btn.addEventListener('pointerleave', hide);
+  btn.addEventListener('focus', show);
+  btn.addEventListener('blur', hide);
+  window.addEventListener('scroll', hide, { passive: true, capture: true });
+  window.addEventListener('resize', hide);
+  btn.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 })();
 
 frame(0); // first paint synchronously; frame() schedules the rAF loop itself
